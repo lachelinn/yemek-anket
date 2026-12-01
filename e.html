@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yemek Sipariş Uygulamaları Performans Değerlendirmesi (AHP - TOPSIS)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --success-bg: #f0fdf4;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .header-card {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 32px;
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+      box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.25);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 12px;
+    }
+
+    .header-card h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      line-height: 1.3;
+    }
+
+    .header-card p {
+      font-size: 14.5px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title span {
+      background: var(--primary-soft);
+      color: var(--primary);
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .question-label {
+      display: block;
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 10px;
+    }
+
+    .req {
+      color: var(--danger);
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.15s ease;
+      background: #fff;
+    }
+
+    .radio-option:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .radio-option input[type="radio"] {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .text-input {
+      width: 100%;
+      max-width: 260px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    #otherAppInput {
+      margin-top: 10px;
+      display: none;
+      max-width: 340px;
+    }
+
+    /* Kriter Bilgi Kutusu */
+    .criteria-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 13.5px;
+    }
+
+    .criteria-box ul {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 8px 16px;
+    }
+
+    .criteria-box li strong {
+      color: var(--primary);
+    }
+
+    .scale-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+    }
+
+    .scale-pill {
+      background: var(--primary-soft);
+      color: #1e40af;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    /* AHP Satırları */
+    .ahp-header-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 165px;
+      align-items: center;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .ahp-scale-numbers {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+    }
+
+    .ahp-row {
+      display: grid;
+      grid-template-columns: 165px 1fr 165px;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .ahp-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .crit-left {
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--text);
+    }
+
+    .crit-right {
+      font-size: 13.5px;
+      font-weight: 600;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .ahp-radios {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 4px;
+      justify-items: center;
+    }
+
+    .ahp-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .ahp-cell input[type="radio"] {
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border: 2px solid #cbd5e1;
+      border-radius: 50%;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+      background: #fff;
+    }
+
+    .ahp-cell input[type="radio"]:hover {
+      border-color: var(--primary);
+    }
+
+    .ahp-cell input[type="radio"]:checked {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+
+    .ahp-cell input[type="radio"]:checked::after {
+      content: attr(data-label);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .ahp-cell.center input[type="radio"] {
+      border-color: #94a3b8;
+    }
+
+    /* CR Bar */
+    .cr-box {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .cr-box.valid {
+      background: var(--success-bg);
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+
+    .cr-box.invalid {
+      background: var(--warning-bg);
+      border-color: #fde68a;
+      color: #92400e;
+    }
+
+    .cr-value {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* TOPSIS Tablosu */
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    td:first-child, th:first-child {
+      text-align: left;
+      padding-left: 16px;
+      font-weight: 600;
+      background: #fff;
+      position: sticky;
+      left: 0;
+    }
+
+    th:first-child {
+      background: #f8fafc;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .score-select {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: #fff;
+      cursor: pointer;
+      width: 64px;
+      text-align: center;
+    }
+
+    .score-select:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 15px 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    #resultScreen {
+      display: none;
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .check-circle {
+      width: 64px;
+      height: 64px;
+      background: var(--success-bg);
+      color: var(--success);
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+
+    .error-msg {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .ahp-header-row {
+        display: none;
+      }
+      .ahp-row {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 8px;
+        padding: 16px 0;
+      }
+      .crit-left, .crit-right {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-card">
+      <div class="badge">AHP - TOPSIS Çok Kriterli Karar Analizi</div>
+      <h1>Yemek Sipariş Uygulamalarının Performans Değerlendirmesi</h1>
+      <p>Bu anket, yemek sipariş uygulamalarının performansını 5 ana kriter üzerinden değerlendirmeyi hedefler. Veriler, AHP yöntemi ile kriter ağırlıklarını belirlemek ve TOPSIS yöntemi ile en iyi uygulamayı sıralamak için kullanılacaktır. Tüm veriler anonimdir.</p>
+    </div>
+
+    <form id="surveyForm">
+      <!-- BÖLÜM 1 -->
+      <div class="card">
+        <div class="section-title"><span>1</span> Bölüm 1: Katılımcı Profili</div>
+        <p class="section-desc">Lütfen demografik ve kullanım alışkanlıklarınıza dair aşağıdaki soruları yanıtlayınız.</p>
+
+        <div class="form-group">
+          <label class="question-label">1. Yemek sipariş uygulamalarını ne sıklıkla kullanırsınız? <span class="req">*</span></label>
+          <div class="radio-grid">
+            <label class="radio-option"><input type="radio" name="siklik" value="Her gün" required> Her gün</label>
+            <label class="radio-option"><input type="radio" name="siklik" value="Haftada birkaç kez"> Haftada birkaç kez</label>
+            <label class="radio-option"><input type="radio" name="siklik" value="Ayda birkaç kez"> Ayda birkaç kez</label>
+            <label class="radio-option"><input type="radio" name="siklik" value="Nadiren"> Nadiren</label>
+            <label class="radio-option"><input type="radio" name="siklik" value="Hiç kullanmıyorum"> Hiç kullanmıyorum</label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">2. En sık kullandığınız yemek sipariş uygulaması hangisidir? <span class="req">*</span></label>
+          <div class="radio-grid">
+            <label class="radio-option"><input type="radio" name="en_sik_uygulama" value="Yemeksepeti" required> Yemeksepeti</label>
+            <label class="radio-option"><input type="radio" name="en_sik_uygulama" value="Getir"> Getir</label>
+            <label class="radio-option"><input type="radio" name="en_sik_uygulama" value="Trendyol Go (Uber Eats)"> Trendyol Go (Uber Eats)</label>
+            <label class="radio-option"><input type="radio" name="en_sik_uygulama" value="Migros Yemek"> Migros Yemek</label>
+            <label class="radio-option"><input type="radio" name="en_sik_uygulama" value="Fuudy"> Fuudy</label>
+            <label class="radio-option"><input type="radio" name="en_sik_uygulama" value="Diğer" id="otherAppRadio"> Diğer</label>
+          </div>
+          <input type="text" id="otherAppInput" class="text-input" placeholder="Uygulama adını yazınız...">
+        </div>
+
+        <div class="form-group">
+          <label class="question-label" for="yas">3. Yaşınız <span class="req">*</span></label>
+          <input type="number" id="yas" name="yas" class="text-input" min="15" max="99" placeholder="Örn: 22" required>
+        </div>
+
+        <div class="form-group">
+          <label class="question-label">4. Cinsiyetiniz <span class="req">*</span></label>
+          <div class="radio-grid" style="max-width: 540px;">
+            <label class="radio-option"><input type="radio" name="cinsiyet" value="Kadın" required> Kadın</label>
+            <label class="radio-option"><input type="radio" name="cinsiyet" value="Erkek"> Erkek</label>
+            <label class="radio-option"><input type="radio" name="cinsiyet" value="Belirtmek istemiyorum"> Belirtmek istemiyorum</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 2 -->
+      <div class="card">
+        <div class="section-title"><span>2</span> Bölüm 2: AHP İkili Karşılaştırmalar (Kriterler)</div>
+        <p class="section-desc">Her satırda hangi kriterin diğerine göre daha önemli olduğunu ve ne ölçüde önemli olduğunu seçiniz.</p>
+
+        <div class="scale-legend">
+          <span class="scale-pill">1: Eşit Derecede Önemli</span>
+          <span class="scale-pill">3: Biraz Daha Önemli</span>
+          <span class="scale-pill">5: Oldukça Önemli</span>
+          <span class="scale-pill">7: Çok Daha Önemli</span>
+          <span class="scale-pill">9: Aşırı Derecede Önemli</span>
+        </div>
+
+        <div class="criteria-box">
+          <ul>
+            <li><strong>K1 Teslimat Hızı:</strong> Siparişin verildikten sonra ne kadar sürede teslim edildiği.</li>
+            <li><strong>K2 Kullanım Kolaylığı:</strong> Arayüz tasarımı, sipariş süreci ve gezinme kolaylığı.</li>
+            <li><strong>K3 Fiyat ve Kampanyalar:</strong> Yemek fiyatları, indirimler ve teslimat ücreti uygunluğu.</li>
+            <li><strong>K4 Restoran Çeşitliliği:</strong> Erişilebilen restoran ve mutfak türlerinin zenginliği.</li>
+            <li><strong>K5 Müşteri Desteği:</strong> Sorun ve şikayetlerin çözümünde sunulan destek kalitesi ve hızı.</li>
+          </ul>
+        </div>
+
+        <div class="ahp-header-row">
+          <div style="text-align: right;">Sol Kriter</div>
+          <div class="ahp-scale-numbers">
+            <span>9</span><span>7</span><span>5</span><span>3</span><span>1</span><span>3</span><span>5</span><span>7</span><span>9</span>
+          </div>
+          <div style="text-align: left;">Sağ Kriter</div>
+        </div>
+
+        <div id="ahpContainer"></div>
+
+        <div class="cr-box" id="crBox">
+          <div>
+            <strong>Tutarlılık Oranı (CR):</strong> <span id="crValue" class="cr-value">-</span>
+            <span style="font-size: 12.5px; margin-left: 6px;">(İdeal değer: CR ≤ 0.10)</span>
+          </div>
+          <div id="crStatus" style="font-size: 13px; font-weight: 600;">Tüm karşılaştırmaları seçiniz</div>
+        </div>
+      </div>
+
+      <!-- BÖLÜM 3 -->
+      <div class="card">
+        <div class="section-title"><span>3</span> Bölüm 3: TOPSIS Alternatif Performans Değerlendirmesi</div>
+        <p class="section-desc">Her uygulamayı 5 kriter açısından <strong>1 (Çok Düşük / Yetersiz)</strong> ile <strong>5 (Çok Yüksek / Mükemmel)</strong> arasında puanlayınız. (3: Orta / Yeterli)</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Alternatif Uygulama</th>
+                <th>Teslimat Hızı<br>(K1)</th>
+                <th>Kullanım Kolaylığı<br>(K2)</th>
+                <th>Fiyat & Kampanyalar<br>(K3)</th>
+                <th>Restoran Çeşitliliği<br>(K4)</th>
+                <th>Müşteri Desteği<br>(K5)</th>
+              </tr>
+            </thead>
+            <tbody id="topsisBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+      <button type="submit" class="submit-btn" id="submitBtn">Anketi Gönder</button>
+    </form>
+
+    <!-- TEŞEKKÜR EKRANI -->
+    <div class="card" id="resultScreen">
+      <div class="check-circle">✓</div>
+      <h2 style="margin-bottom: 10px;">Teşekkürler, Yanıtınız Kaydedildi!</h2>
+      <p style="color: var(--muted); max-width: 520px; margin: 0 auto 24px;">
+        Katılımınız için teşekkür ederiz. Verileriniz yalnızca akademik amaçlarla kullanılacak ve kesinlikle anonim tutulacaktır.
+      </p>
+      <div id="summaryBox" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:16px; max-width:460px; margin:0 auto; font-size:13.5px; text-align:left;"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // GOOGLE SHEETS ENTEGRASYONU İÇİN WEB APP URL'NİZİ BURAYA YAPIŞTIRIN
+    // Boş bırakırsanız form yine çalışır ve tarayıcıda sonucu gösterir.
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyR9sVSop3m4fwWDePLBGQvbTDoFwloG9QN-NyqppEZoWcBHoTYnx8Z0kq2TiKP9v8/exec"; 
+    // =========================================================================
+
+    const criteria = [
+      { id: "K1", name: "Teslimat Hızı" },
+      { id: "K2", name: "Uygulama Kullanım Kolaylığı" },
+      { id: "K3", name: "Fiyat ve Kampanyalar" },
+      { id: "K4", name: "Restoran Çeşitliliği" },
+      { id: "K5", name: "Müşteri Desteği" }
+    ];
+
+    const pairs = [
+      [0, 1], [0, 2], [0, 3], [0, 4],
+      [1, 2], [1, 3], [1, 4],
+      [2, 3], [2, 4],
+      [3, 4]
+    ];
+
+    // Ölçek değerleri: sol taraf (>1) veya sağ taraf (<1)
+    const scaleOptions = [
+      { label: "9", val: 9 },
+      { label: "7", val: 7 },
+      { label: "5", val: 5 },
+      { label: "3", val: 3 },
+      { label: "1", val: 1 },
+      { label: "3", val: 1/3 },
+      { label: "5", val: 1/5 },
+      { label: "7", val: 1/7 },
+      { label: "9", val: 1/9 }
+    ];
+
+    const alternatives = [
+      "A1: Yemeksepeti",
+      "A2: Getir",
+      "A3: Trendyol Go (Uber Eats)",
+      "A4: Migros Yemek",
+      "A5: Fuudy"
+    ];
+
+    // AHP Satırlarını Oluştur
+    const ahpContainer = document.getElementById("ahpContainer");
+    pairs.forEach(([i, j], idx) => {
+      const row = document.createElement("div");
+      row.className = "ahp-row";
+
+      const leftDiv = document.createElement("div");
+      leftDiv.className = "crit-left";
+      leftDiv.textContent = criteria[i].name;
+
+      const radiosDiv = document.createElement("div");
+      radiosDiv.className = "ahp-radios";
+
+      scaleOptions.forEach((opt, optIdx) => {
+        const label = document.createElement("label");
+        label.className = "ahp-cell" + (optIdx === 4 ? " center" : "");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = `ahp_${i}_${j}`;
+        input.value = opt.val;
+        input.dataset.label = opt.label;
+        input.required = true;
+        input.addEventListener("change", calculateCR);
+        label.appendChild(input);
+        radiosDiv.appendChild(label);
+      });
+
+      const rightDiv = document.createElement("div");
+      rightDiv.className = "crit-right";
+      rightDiv.textContent = criteria[j].name;
+
+      row.appendChild(leftDiv);
+      row.appendChild(radiosDiv);
+      row.appendChild(rightDiv);
+      ahpContainer.appendChild(row);
+    });
+
+    // TOPSIS Tablosunu Oluştur
+    const topsisBody = document.getElementById("topsisBody");
+    alternatives.forEach((alt, aIdx) => {
+      const tr = document.createElement("tr");
+      const tdName = document.createElement("td");
+      tdName.textContent = alt;
+      tr.appendChild(tdName);
+
+      criteria.forEach((c, cIdx) => {
+        const td = document.createElement("td");
+        const select = document.createElement("select");
+        select.className = "score-select";
+        select.name = `topsis_A${aIdx + 1}_K${cIdx + 1}`;
+        select.required = true;
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-";
+        select.appendChild(defaultOpt);
+
+        for (let s = 1; s <= 5; s++) {
+          const opt = document.createElement("option");
+          opt.value = s;
+          opt.textContent = s;
+          select.appendChild(opt);
+        }
+        td.appendChild(select);
+        tr.appendChild(td);
+      });
+
+      topsisBody.appendChild(tr);
+    });
+
+    // "Diğer" uygulama input kontrolü
+    document.querySelectorAll('input[name="en_sik_uygulama"]').forEach(r => {
+      r.addEventListener("change", () => {
+        const otherInput = document.getElementById("otherAppInput");
+        if (document.getElementById("otherAppRadio").checked) {
+          otherInput.style.display = "block";
+          otherInput.required = true;
+        } else {
+          otherInput.style.display = "none";
+          otherInput.required = false;
+          otherInput.value = "";
+        }
+      });
+    });
+
+    // AHP Tutarlılık Oranı (CR) Hesaplama
+    function calculateCR() {
+      const n = 5;
+      const RI = 1.12; // n=5 için Rastgele İndeks
+      const matrix = Array.from({ length: n }, () => Array(n).fill(1));
+
+      let answeredCount = 0;
+      pairs.forEach(([i, j]) => {
+        const checked = document.querySelector(`input[name="ahp_${i}_${j}"]:checked`);
+        if (checked) {
+          const val = parseFloat(checked.value);
+          matrix[i][j] = val;
+          matrix[j][i] = 1 / val;
+          answeredCount++;
+        }
+      });
+
+      if (answeredCount < pairs.length) return null;
+
+      // Sütun toplamları
+      const colSums = Array(n).fill(0);
+      for (let j = 0; j < n; j++) {
+        for (let i = 0; i < n; i++) {
+          colSums[j] += matrix[i][j];
+        }
+      }
+
+      // Normalize matris ve ağırlıklar
+      const weights = Array(n).fill(0);
+      for (let i = 0; i < n; i++) {
+        let rowSum = 0;
+        for (let j = 0; j < n; j++) {
+          rowSum += matrix[i][j] / colSums[j];
+        }
+        weights[i] = rowSum / n;
+      }
+
+      // Lambda max
+      let lambdaMax = 0;
+      for (let i = 0; i < n; i++) {
+        let weightedSum = 0;
+        for (let j = 0; j < n; j++) {
+          weightedSum += matrix[i][j] * weights[j];
+        }
+        lambdaMax += weightedSum / weights[i];
+      }
+      lambdaMax /= n;
+
+      const CI = (lambdaMax - n) / (n - 1);
+      const CR = Math.max(0, CI / RI);
+
+      const crBox = document.getElementById("crBox");
+      const crValue = document.getElementById("crValue");
+      const crStatus = document.getElementById("crStatus");
+
+      crValue.textContent = CR.toFixed(3);
+      if (CR <= 0.10) {
+        crBox.className = "cr-box valid";
+        crStatus.textContent = "✓ Tutarlı karşılaştırma";
+      } else {
+        crBox.className = "cr-box invalid";
+        crStatus.textContent = "⚠ Tutarsızlık yüksek (0.10 üzeri)";
+      }
+
+      return { CR: CR.toFixed(4), weights };
+    }
+
+    // Form Gönderimi
+    document.getElementById("surveyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorMsg = document.getElementById("errorMsg");
+      errorMsg.style.display = "none";
+
+      const ahpResult = calculateCR();
+      if (!ahpResult) {
+        errorMsg.textContent = "Lütfen Bölüm 2'deki tüm ikili karşılaştırmaları tamamlayınız.";
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Gönderiliyor...";
+
+      const formData = new FormData(e.target);
+      const payload = {
+        tarih: new Date().toLocaleString("tr-TR"),
+        siklik: formData.get("siklik"),
+        en_sik_uygulama: formData.get("en_sik_uygulama") === "Diğer"
+          ? `Diğer: ${document.getElementById("otherAppInput").value}`
+          : formData.get("en_sik_uygulama"),
+        yas: formData.get("yas"),
+        cinsiyet: formData.get("cinsiyet"),
+        CR: ahpResult.CR
+      };
+
+      // AHP karşılaştırma değerlerini ekle
+      pairs.forEach(([i, j]) => {
+        payload[`K${i+1}_vs_K${j+1}`] = parseFloat(formData.get(`ahp_${i}_${j}`)).toFixed(3);
+      });
+
+      // Kriter ağırlıklarını ekle
+      ahpResult.weights.forEach((w, idx) => {
+        payload[`Agirlik_K${idx+1}`] = w.toFixed(4);
+      });
+
+      // TOPSIS puanlarını ekle
+      for (let a = 1; a <= 5; a++) {
+        for (let k = 1; k <= 5; k++) {
+          payload[`A${a}_K${k}`] = formData.get(`topsis_A${a}_K${k}`);
+        }
+      }
+
+      try {
+        if (GOOGLE_SCRIPT_URL) {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+
+        document.getElementById("surveyForm").style.display = "none";
+        document.getElementById("resultScreen").style.display = "block";
+        document.getElementById("summaryBox").innerHTML = `
+          <strong>Hesaplanan Tutarlılık Oranı (CR):</strong> ${ahpResult.CR}<br><br>
+          <strong>Kriter Ağırlıklarınız:</strong><br>
+          • Teslimat Hızı (K1): %${(ahpResult.weights[0] * 100).toFixed(1)}<br>
+          • Kullanım Kolaylığı (K2): %${(ahpResult.weights[1] * 100).toFixed(1)}<br>
+          • Fiyat & Kampanyalar (K3): %${(ahpResult.weights[2] * 100).toFixed(1)}<br>
+          • Restoran Çeşitliliği (K4): %${(ahpResult.weights[3] * 100).toFixed(1)}<br>
+          • Müşteri Desteği (K5): %${(ahpResult.weights[4] * 100).toFixed(1)}
+        `;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        errorMsg.textContent = "Gönderim sırasında bir hata oluştu. Lütfen tekrar deneyin.";
+        errorMsg.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Anketi Gönder";
+      }
+    });
+  </script>
+</body>
+</html>
